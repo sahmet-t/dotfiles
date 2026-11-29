@@ -2,7 +2,7 @@
 -- Pencere Kuralları (Hyprland 0.57+ Lua)
 -- ==============================================================================
 
--- Ses Kontrolü (pwvucontrol) — Ortada şık yüzer pencere
+-- Ses Kontrolü (pwvucontrol)
 hl.window_rule({
     name = "float-pwvucontrol",
     match = { class = "^(com\\.saivert\\.pwvucontrol|org\\.pulseaudio\\.pavucontrol)$" },

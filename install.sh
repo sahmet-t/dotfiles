@@ -84,7 +84,7 @@ if [[ ${#CONFLICT_DAEMONS[@]} -gt 0 ]]; then
 fi
 
 # 4. Mevcut Config Yedekleme, XDG Dizinleri, GNU Stow & Varsayılan Tema
-# Not: Bu adım AUR'dan önce yapılır ki en kötü senaryoda bile masaüstü %100 hazır olsun.
+# Not: Bu adım AUR'dan önce yapılır ki temel masaüstü önce hazır olsun.
 echo "[4/6] Ayarlar GNU Stow ile bağlanıyor ve Everforest teması uygulanıyor..."
 xdg-user-dirs-update >/dev/null 2>&1 || true
 PICTURES_DIR="$(xdg-user-dir PICTURES 2>/dev/null || true)"

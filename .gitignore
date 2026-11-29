@@ -10,7 +10,7 @@ PAKET_YONETIMI.md
 KURULUM_REHBERI.md
 
 # Independent sub-repositories
-extensions/emin-misin/
+extensions/
 
 # Local secrets, backups, and editor temporary files
 .env

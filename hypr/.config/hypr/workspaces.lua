@@ -1,7 +1,5 @@
 -- ==============================================================================
 -- Çalışma Alanları (Workspaces)
--- 1: Tarayıcı / Araştırma  |  2: Geliştirme / AI  |  3: Notlar / 2. Beyin
--- 4: Medya / Odak          |  5: Genel / Deneme
 -- ==============================================================================
 
 hl.workspace_rule({ workspace = "1", default = true })

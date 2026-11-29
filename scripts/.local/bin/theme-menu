@@ -88,7 +88,7 @@ font_menu() {
 }
 
 choice=$(printf "%s\n" \
-    "🎨  Küratörlü Tema Seç" \
+    "🎨  Hazır Tema Seç" \
     "🖼️  Duvar Kağıdı Seç (Otomatik Renk - Matugen)" \
     "🔤  Yazı Fontu Değiştir" \
     "✨  Yeni Tema Klasörü Oluştur" \
@@ -96,7 +96,7 @@ choice=$(printf "%s\n" \
     | rofi -dmenu -i -p "Görünüm") || exit 0
 
 case "$choice" in
-    *"Küratörlü Tema Seç"*)
+    *"Hazır Tema Seç"*)
         selected=$(find -L "$THEMES_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | rofi -dmenu -i -p "Tema") || exit 0
         [[ -n "$selected" ]] && "$HOME/.local/bin/theme-apply" --preset "$selected"
         ;;

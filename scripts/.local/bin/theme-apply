@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# theme-apply — Hibrit Tema Motoru (Küratörlü Paletler + Matugen Dinamik Renkler)
+# theme-apply — Tema Uygulayıcı (Hazır Paletler + Matugen)
 # Kullanım:
 #   theme-apply --preset <tema_klasor_adi>
 #   theme-apply --wallpaper <gorsel_yolu>

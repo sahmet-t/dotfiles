@@ -123,7 +123,7 @@ hl.config({
     },
 })
 
--- Akıcı, Göz Yormayan Animasyonlar
+-- Animasyonlar
 hl.curve("calmOut", {
     type = "bezier",
     points = { { 0.22, 1.0 }, { 0.36, 1.0 } },

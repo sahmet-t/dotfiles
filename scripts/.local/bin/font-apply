@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# font-apply — Tek Tıkla Sistem (GTK), Bar, Menü ve Terminal Font Değiştirici
+# font-apply — Sistem (GTK), Bar, Menü ve Terminal Font Değiştirici
 # Kullanım:
 #   font-apply "<UI Font>" "<Mono Font>"
 #   font-apply --ui "<UI Font>"
