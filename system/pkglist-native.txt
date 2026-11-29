@@ -47,6 +47,7 @@ chwd
 cliphist
 cpupower
 cryptsetup
+deno
 device-mapper
 diffutils
 dmidecode
@@ -152,9 +153,11 @@ polkit-gnome
 poppler-glib
 power-profiles-daemon
 profile-sync-daemon
+proton-vpn-gtk-app
 pv
 pwvucontrol
 python
+python-curl_cffi
 python-defusedxml
 python-packaging
 qt5-wayland
@@ -197,6 +200,7 @@ unzip
 upower
 usb_modeswitch
 usbutils
+video-downloader
 vim
 vlc-plugins-all
 vulkan-radeon
@@ -211,4 +215,5 @@ xdg-user-dirs
 xf86-video-amdgpu
 xfsprogs
 xl2tpd
+yt-dlp
 zen-browser-bin

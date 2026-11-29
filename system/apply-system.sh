@@ -81,9 +81,12 @@ systemctl enable --now scx_loader.service
 systemctl enable power-mode-sync.service
 systemctl enable --now paccache.timer 2>/dev/null || true
 
-# scx_loader.toml değiştiyse temiz yeniden başlat
+# scx_loader.toml değiştiyse temiz yeniden başlat ve BPF yüklenmesini bekle
 systemctl restart scx_loader.service
-sleep 1
+for _ in $(seq 1 12); do
+    [[ "$(cat /sys/kernel/sched_ext/state 2>/dev/null || true)" == "enabled" ]] && break
+    sleep 0.5
+done
 
 echo "[6/6] Mevcut güç kaynağına göre ilk senkronizasyon çalıştırılıyor..."
 /usr/local/bin/power-mode-sys auto
