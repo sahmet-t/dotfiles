@@ -34,6 +34,8 @@ Hyprland 0.57+ (Lua) desktop configuration on **CachyOS (`No Desktop`)**. User c
 
 ## Usage
 
+> **AI-Assisted Setup:** This repo includes [`AGENTS.md`](AGENTS.md) with full architectural context, hardware adaptation hotspots, and module dependencies. Open the cloned repo in Claude Code, Codex, Cursor, Gemini CLI, Antigravity, or OpenCode to have your agent inspect your machine and safely adapt either a full install or individual modules.
+
 ### Option 1: Pick individual configs (recommended)
 
 Every top-level folder is a standalone GNU Stow package mirroring `$HOME`. Browse and copy only what you need, or stow individual components:
