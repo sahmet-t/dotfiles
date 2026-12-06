@@ -76,3 +76,13 @@ hl.window_rule({
     match = { class = "^(com\\.github\\.th-ch\\.youtube-music|pear-desktop)$" },
     opacity = "0.94 0.91",
 })
+
+-- Hızlı Hatırlatıcı (GTK4 / Libadwaita)
+hl.window_rule({
+    name = "float-hatirlatici",
+    match = { class = "^(dev\\.sahmet\\.Hatirlatici)$" },
+    float = true,
+    center = true,
+    size = { 510, 520 },
+    opacity = "0.95 0.92",
+})

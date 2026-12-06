@@ -11,7 +11,8 @@
         "hyprland/workspaces"
     ],
     "modules-center": [
-        "clock"
+        "clock",
+        "custom/reminder"
     ],
     "modules-right": [
         "tray",
@@ -43,6 +44,15 @@
         "locale": "tr_TR.UTF-8",
         "format": "{:%H:%M  ·  %d %b %a}",
         "tooltip-format": "<tt>{calendar}</tt>"
+    },
+
+    "custom/reminder": {
+        "return-type": "json",
+        "exec": "~/.local/bin/hatirlatici waybar",
+        "interval": 30,
+        "signal": 10,
+        "on-click": "~/.local/bin/hatirlatici toggle",
+        "escape": false
     },
 
     "tray": {

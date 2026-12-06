@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Hatırlatıcı
+GenericName=Hızlı Hatırlatıcı
+Comment=Tek satırda hızlı hatırlatıcı ve zamanlayıcı kur
+Exec=hatirlatici open
+Icon=alarm-symbolic
+Terminal=false
+Categories=Utility;
+Keywords=hatirlatici;hatırlatıcı;reminder;alarm;timer;zamanlayici;not;
+StartupWMClass=dev.sahmet.Hatirlatici

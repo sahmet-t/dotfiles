@@ -105,3 +105,25 @@ window#waybar {
 #battery.critical {
     color: @urgent;
 }
+
+#custom-reminder {
+    padding: 0 8px 0 10px;
+    margin-left: 6px;
+    border-left: 1px solid alpha(@surface, 0.9);
+    border-radius: 0;
+    color: @accent;
+}
+
+#custom-reminder.soon {
+    color: @accent_alt;
+}
+
+#custom-reminder.overdue {
+    color: @urgent;
+}
+
+#custom-reminder.empty {
+    padding: 0;
+    margin: 0;
+    border: none;
+}

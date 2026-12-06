@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Hızlı Hatırlatıcı — CLI ve GTK4 arayüz başlatıcısı."""
+
+from __future__ import annotations
+
+from datetime import datetime
+import os
+from pathlib import Path
+import sys
+
+sys.dont_write_bytecode = True
+
+# Paket dizinini sys.path'e ekle (GNU Stow symlink'i çözümlenmiş olsun)
+LIB_DIR = Path.home() / ".local" / "share" / "hatirlatici"
+if not LIB_DIR.is_dir():
+    # Stow öncesi doğrudan dotfiles içinden çalıştırma yedeği
+    LIB_DIR = Path(__file__).resolve().parent.parent / "share" / "hatirlatici"
+sys.path.insert(0, str(LIB_DIR))
+
+
+def main(argv: list[str]) -> int:
+    cmd = argv[0] if argv else "toggle"
+
+    if cmd in ("toggle", "open"):
+        from ui import run_ui
+
+        return run_ui(cmd)
+
+    if cmd == "waybar":
+        from waybar import print_waybar_json
+
+        print_waybar_json()
+        return 0
+
+    if cmd == "check":
+        from notifier import dispatch_due_reminders
+
+        dispatch_due_reminders(cli_path=str(Path(__file__).resolve()))
+        return 0
+
+    if cmd == "_notify-worker":
+        from notifier import run_notify_worker
+
+        if len(argv) < 2:
+            return 1
+        silent = "--silent" in argv[2:]
+        return run_notify_worker(argv[1], silent=silent)
+
+    if cmd == "sync-timer":
+        from store import sync_all
+
+        sync_all()
+        return 0
+
+    if cmd == "add":
+        from parser import format_recurrence, format_when, parse_reminder_input
+        from store import add_reminder
+
+        raw = " ".join(argv[1:]).strip()
+        parsed = parse_reminder_input(raw)
+        if parsed is None:
+            print(
+                "Zaman algılanamadı. Örnek: hatirlatici add '15dk çay' veya 'her gün 21:00 ilaç'",
+                file=sys.stderr,
+            )
+            return 2
+        item = add_reminder(
+            title=parsed.title,
+            due_at=parsed.due_at,
+            recurrence=parsed.recurrence,
+            raw_input=raw,
+        )
+        rec = format_recurrence(parsed.recurrence)
+        extra = f" [{rec}]" if rec else ""
+        print(f"Kuruldu ({item['id']}): {parsed.title} — {format_when(parsed.due_at)}{extra}")
+        return 0
+
+    if cmd == "list":
+        from parser import format_recurrence_short, format_remaining, format_when
+        from store import list_active
+
+        active = list_active()
+        if not active:
+            print("Aktif hatırlatıcı yok.")
+            return 0
+        for item in active:
+            due_dt = datetime.fromtimestamp(float(item["due_ts"]))
+            rec = format_recurrence_short(item.get("recurrence"))
+            rec_txt = f" [{rec}]" if rec else ""
+            print(
+                f"{item['id']}  {format_when(due_dt)} ({format_remaining(item['due_ts'])})  "
+                f"{item['title']}{rec_txt}"
+            )
+        return 0
+
+    if cmd in ("-h", "--help", "help"):
+        print(
+            "Kullanım: hatirlatici [komut]\n"
+            "  toggle (varsayılan)  Yüzen pencereyi aç/kapat\n"
+            "  open                 Yüzen pencereyi aç ve odakla\n"
+            "  add <metin>          Komut satırından hızlı hatırlatıcı ekle\n"
+            "  list                 Aktif hatırlatıcıları listele\n"
+            "  waybar               Waybar JSON çıktısı üret\n"
+            "  check                Zamanı gelen hatırlatıcıları kontrol et ve bildir\n"
+            "  sync-timer           systemd --user zamanlayıcısını güncelle"
+        )
+        return 0
+
+    print(f"Bilinmeyen komut: {cmd} (yardım için: hatirlatici --help)", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

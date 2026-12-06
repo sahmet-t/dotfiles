@@ -13,6 +13,8 @@ KURULUM_REHBERI.md
 extensions/
 
 # Local secrets, backups, and editor temporary files
+__pycache__/
+*.pyc
 .env
 .env.*
 *.bak

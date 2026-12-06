@@ -24,4 +24,7 @@ hl.on("hyprland.start", function()
 
     -- Sistem tepsisi ağ yöneticisi
     hl.exec_cmd("nm-applet --indicator")
+
+    -- Hatırlatıcı: açılışta kaçırılanları kontrol et ve sıradaki zamanlayıcıyı kur
+    hl.exec_cmd("sleep 3 && ~/.local/bin/hatirlatici check")
 end)
