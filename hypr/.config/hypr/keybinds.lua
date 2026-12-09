@@ -11,7 +11,7 @@ hl.bind(mod .. " + E", hl.dsp.exec_cmd("nautilus"))
 hl.bind(mod .. " + W", hl.dsp.exec_cmd("zen-browser"))
 hl.bind(mod .. " + C", hl.dsp.exec_cmd("gnome-calculator"))
 hl.bind(mod .. " + R", hl.dsp.exec_cmd("~/.local/bin/hatirlatici toggle"))
-hl.bind(mod .. " + SHIFT + M", hl.dsp.exec_cmd("pear-desktop"))
+hl.bind(mod .. " + SHIFT + M", hl.dsp.exec_cmd("~/.local/bin/spotify-launch"))
 hl.bind("XF86Calculator", hl.dsp.exec_cmd("gnome-calculator"))
 
 -- Tema, Duvar Kağıdı, Font & Odak Modu

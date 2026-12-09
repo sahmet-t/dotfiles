@@ -127,3 +127,20 @@ window#waybar {
     margin: 0;
     border: none;
 }
+
+#mpris {
+    font-size: 15px;
+    padding: 0 8px 0 10px;
+    margin-left: 6px;
+    border-left: 1px solid alpha(@surface, 0.9);
+    border-radius: 0;
+    color: @fg;
+}
+
+#mpris.playing {
+    color: @accent;
+}
+
+#mpris.paused {
+    color: @fg_muted;
+}

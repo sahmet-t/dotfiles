@@ -123,6 +123,10 @@ reload_apps() {
             nautilus -q >/dev/null 2>&1 || true
         fi
     fi
+    # Spicetify kuruluysa Comfy color.ini renklerini Spotify'a sessizce yansıt
+    if command -v spicetify >/dev/null 2>&1 && [[ -f "$HOME/.config/spicetify/Themes/Comfy/color.ini" ]]; then
+        spicetify update >/dev/null 2>&1 || true
+    fi
 }
 
 apply_preset() {
@@ -138,10 +142,11 @@ apply_preset() {
     # shellcheck disable=SC1090
     source "$palette"
 
-    local bg_s bg_alt_s surf_s fg_s fg_m_s acc_s acc_alt_s urg_s brd_s
+    local bg_s bg_alt_s surf_s side_s fg_s fg_m_s acc_s acc_alt_s urg_s brd_s
     bg_s=$(strip_hash "$BG")
     bg_alt_s=$(strip_hash "$BG_ALT")
     surf_s=$(strip_hash "$SURFACE")
+    side_s=$(strip_hash "${SIDEBAR:-$BG_ALT}")
     fg_s=$(strip_hash "$FG")
     fg_m_s=$(strip_hash "$FG_MUTED")
     acc_s=$(strip_hash "$ACCENT")
@@ -381,6 +386,38 @@ ytmusic-multi-page-menu-renderer {
 }
 EOF
 
+    # 8. Spotify (Spicetify Comfy) dinamik renk şeması
+    write_clean "$HOME/.config/spicetify/Themes/Comfy/color.ini" <<EOF
+# Tema: ${THEME_NAME} — Spicetify Comfy
+[my-theme]
+text               = ${fg_s}
+subtext            = ${fg_m_s}
+main               = ${bg_s}
+main-elevated      = ${bg_alt_s}
+main-transition    = ${bg_s}
+highlight          = ${surf_s}
+highlight-elevated = ${surf_s}
+sidebar            = ${side_s}
+player             = ${bg_alt_s}
+card               = ${bg_alt_s}
+shadow             = ${bg_s}
+selected-row       = ${fg_s}
+button             = ${acc_s}
+button-active      = ${acc_s}
+button-disabled    = ${surf_s}
+tab-active         = ${surf_s}
+notification       = ${surf_s}
+notification-error = ${urg_s}
+misc               = ${surf_s}
+play-button        = ${acc_s}
+play-button-active = ${acc_alt_s}
+progress-fg        = ${acc_s}
+progress-bg        = ${surf_s}
+heart              = ${acc_s}
+pagelink-active    = ${acc_s}
+radio-btn-active   = ${acc_s}
+EOF
+
     # Tema klasöründe duvar kağıdı varsa uygula
     local wp
     wp=$(find -L "$theme_dir" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | head -n 1 || true)
@@ -412,7 +449,7 @@ apply_wallpaper() {
     fi
 
     if command -v matugen >/dev/null 2>&1; then
-        mkdir -p "$HOME/.config/pear-desktop"
+        mkdir -p "$HOME/.config/pear-desktop" "$HOME/.config/spicetify/Themes/Comfy"
         matugen image "$img" --type scheme-fidelity --source-color-index 0 -m dark \
             || matugen image "$img" --type scheme-fidelity -m dark
     fi

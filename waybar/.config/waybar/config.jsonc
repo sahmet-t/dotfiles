@@ -8,7 +8,8 @@
     "spacing": 6,
 
     "modules-left": [
-        "hyprland/workspaces"
+        "hyprland/workspaces",
+        "mpris"
     ],
     "modules-center": [
         "clock",
@@ -38,6 +39,28 @@
             "default": "○",
             "empty": "·"
         }
+    },
+
+    "mpris": {
+        "format": "{player_icon}",
+        "format-paused": "{status_icon}",
+        "format-stopped": "",
+        "player-icons": {
+            "default": "󰎈",
+            "spotify": "󰓇",
+            "chromium": "󰎈",
+            "firefox": "󰎈",
+            "zen": "󰎈"
+        },
+        "status-icons": {
+            "paused": "󰏤"
+        },
+        "on-click": "playerctl play-pause",
+        "on-click-right": "playerctl next",
+        "on-click-middle": "playerctl previous",
+        "on-scroll-up": "playerctl next",
+        "on-scroll-down": "playerctl previous",
+        "tooltip-format": "{artist} – {title}\nSol tık: Oynat/Duraklat · Sağ tık / Tekerlek: Sonraki/Önceki"
     },
 
     "clock": {

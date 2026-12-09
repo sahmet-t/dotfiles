@@ -77,6 +77,13 @@ hl.window_rule({
     opacity = "0.94 0.91",
 })
 
+-- Spotify — Ghostty, Nautilus & Pear Desktop ile uyumlu buzlu cam saydamlığı
+hl.window_rule({
+    name = "spotify-opacity",
+    match = { class = "^([Ss]potify)$" },
+    opacity = "0.94 0.91",
+})
+
 -- Hızlı Hatırlatıcı (GTK4 / Libadwaita)
 hl.window_rule({
     name = "float-hatirlatici",

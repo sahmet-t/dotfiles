@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# spotify-launch — Spotify güncellemelerinden sonra Spicetify'ı otomatik uygular
+# ==============================================================================
+set -euo pipefail
+
+SPOTIFY_DIR="$HOME/.local/share/spotify-launcher/install/usr/share/spotify"
+
+# 1. Güncelleme varsa indir (offline veya ağ hatasında açılışı engelleme)
+spotify-launcher --no-exec >/dev/null 2>&1 || true
+
+# 2. Yeni Spotify sürümü geldiyse Apps/xpui klasörü sıfırlanır (yalnızca xpui.spa kalır)
+if command -v spicetify >/dev/null 2>&1; then
+    if [[ -d "$SPOTIFY_DIR/Apps" && ! -d "$SPOTIFY_DIR/Apps/xpui" ]]; then
+        notify-send "Spotify Güncellendi" "Spicetify teması otomatik uygulanıyor..." || true
+        (spicetify backup && spicetify apply -n) >/dev/null 2>&1 || true
+    fi
+fi
+
+# 3. Spotify'ı mevcut Wayland ayarlarıyla başlat
+exec spotify-launcher --skip-update "$@"

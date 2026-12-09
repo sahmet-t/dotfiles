@@ -6,6 +6,7 @@ alsa-firmware
 alsa-plugins
 alsa-utils
 amd-ucode
+antigravity
 awesome-terminal-fonts
 awww
 base
@@ -91,6 +92,7 @@ inetutils
 inter-font
 iwd
 jfsutils
+kdeconnect
 less
 lib32-mesa
 lib32-opencl-mesa
@@ -124,6 +126,7 @@ mtools
 nano
 nano-syntax-highlighting
 nautilus
+nautilus-python
 netctl
 network-manager-applet
 networkmanager
@@ -135,6 +138,7 @@ noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
 nss-mdns
+obsidian
 opencl-mesa
 openssh
 os-prober
@@ -153,7 +157,6 @@ polkit-gnome
 poppler-glib
 power-profiles-daemon
 profile-sync-daemon
-proton-vpn-gtk-app
 pv
 pwvucontrol
 python
@@ -177,6 +180,8 @@ shelly
 smartmontools
 snapper
 sof-firmware
+spotify-launcher
+sshfs
 stow
 sudo
 sushi
