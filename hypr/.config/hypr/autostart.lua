@@ -10,8 +10,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd("sleep 0.5 && awww restore || true")
 
-    -- Üst Bar ve Bildirim Merkezi
-    hl.exec_cmd("waybar")
+    -- Üst Bar ve Bildirim Merkezi (power-mode monitör ayarıyla yarışmaması için kısa gecikme)
+    hl.exec_cmd("sleep 0.5 && waybar")
     hl.exec_cmd("swaync")
 
     -- Kilit, Uyku, Güç Profili (AC/Pil senkronizasyonu + hypridle) & Gece Işığı

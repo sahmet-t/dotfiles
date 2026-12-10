@@ -16,7 +16,7 @@ hl.bind("XF86Calculator", hl.dsp.exec_cmd("gnome-calculator"))
 
 -- Tema, Duvar Kağıdı, Font & Odak Modu
 hl.bind(mod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.local/bin/theme-menu"))
-hl.bind(mod .. " + B", hl.dsp.exec_cmd("pkill -SIGUSR1 waybar"))
+hl.bind(mod .. " + B", hl.dsp.exec_cmd("~/.local/bin/waybar-toggle"))
 hl.bind(mod .. " + N", hl.dsp.exec_cmd("swaync-client -t -sw"))
 
 -- Pano Geçmişi & Ekran Görüntüsü

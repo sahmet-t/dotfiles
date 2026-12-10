@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# waybar-toggle — Odak modu (Super+B) için güvenli Waybar aç/kapat
+# Waybar kapalıysa başlatır, yüzeyi düşmüşse SIGUSR2 ile tazeler,
+# sağlıklıysa SIGUSR1 ile gizler/gösterir.
+# ==============================================================================
+set -euo pipefail
+
+if ! pgrep -x waybar >/dev/null 2>&1; then
+    setsid -f waybar </dev/null >/dev/null 2>&1
+    exit 0
+fi
+
+if command -v hyprctl >/dev/null 2>&1; then
+    if ! hyprctl layers 2>/dev/null | grep -Fq "namespace: waybar"; then
+        pkill -SIGUSR2 -x waybar >/dev/null 2>&1 || true
+        exit 0
+    fi
+fi
+
+pkill -SIGUSR1 -x waybar >/dev/null 2>&1 || true
