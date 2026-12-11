@@ -71,7 +71,7 @@
 
     "custom/reminder": {
         "return-type": "json",
-        "exec": "~/.local/bin/hatirlatici waybar",
+        "exec": "sh -c 'f=\"${XDG_STATE_HOME:-$HOME/.local/state}/hatirlatici/reminders.json\"; if [ -f \"$f\" ] && ! grep -q \"\\\"reminders\\\": \\[\\]\" \"$f\"; then exec \"$HOME/.local/bin/hatirlatici\" waybar; else printf \"%s\\n\" \"{\\\"text\\\":\\\"\\\",\\\"tooltip\\\":\\\"\\\",\\\"class\\\":\\\"empty\\\"}\"; fi'",
         "interval": 30,
         "signal": 10,
         "on-click": "~/.local/bin/hatirlatici toggle",
@@ -133,7 +133,7 @@
     "custom/power-profile": {
         "return-type": "json",
         "exec": "~/.local/bin/power-mode status",
-        "interval": 5,
+        "interval": 30,
         "signal": 9,
         "on-click": "~/.local/bin/power-mode cycle",
         "on-click-middle": "~/.local/bin/power-mode auto"

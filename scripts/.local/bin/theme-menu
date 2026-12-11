@@ -126,6 +126,6 @@ case "$choice" in
         ;;
 
     *"Üst Barı Gizle"*)
-        pkill -SIGUSR1 waybar || true
+        "$HOME/.local/bin/waybar-toggle" || true
         ;;
 esac

@@ -30,7 +30,7 @@ Item {
     readonly property color colAccent: cfg("accent", "#cdc98a")
     readonly property color colAccentAlt: cfg("accent_alt", "#cbc8a9")
     readonly property color colUrgent: cfg("urgent", "#ffb4ab")
-    readonly property string uiFont: cfg("font", "Fira Sans")
+    readonly property string uiFont: cfg("font", "Inter")
 
     readonly property string rawBackground: cfg("background", "")
     readonly property url backgroundUrl: {

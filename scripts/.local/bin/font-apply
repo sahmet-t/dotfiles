@@ -79,6 +79,12 @@ font-family = ${MONO_FONT}
 font-size = 11.5
 EOF
 
+# Hyprlock
+write_clean "$HOME/.config/hypr/font.conf" <<EOF
+# font-apply tarafından otomatik güncellenir
+\$ui_font = ${UI_FONT}
+EOF
+
 # GTK / GNOME Arayüz Fontu
 if command -v gsettings >/dev/null 2>&1; then
     gsettings set org.gnome.desktop.interface font-name "${UI_FONT} 10.5" >/dev/null 2>&1 || true

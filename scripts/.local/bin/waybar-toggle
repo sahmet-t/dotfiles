@@ -6,11 +6,22 @@
 # ==============================================================================
 set -euo pipefail
 
+STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/waybar-hidden"
+
 if ! pgrep -x waybar >/dev/null 2>&1; then
+    rm -f "$STATE_FILE"
     setsid -f waybar </dev/null >/dev/null 2>&1
     exit 0
 fi
 
+# Kullanıcı tarafından gizlenmişse doğrudan SIGUSR1 ile geri göster (gereksiz SIGUSR2 reload yapma)
+if [[ -f "$STATE_FILE" ]]; then
+    rm -f "$STATE_FILE"
+    pkill -SIGUSR1 -x waybar >/dev/null 2>&1 || true
+    exit 0
+fi
+
+# Gizli değilken yüzeyi düşmüşse SIGUSR2 ile tazele
 if command -v hyprctl >/dev/null 2>&1; then
     if ! hyprctl layers 2>/dev/null | grep -Fq "namespace: waybar"; then
         pkill -SIGUSR2 -x waybar >/dev/null 2>&1 || true
@@ -18,4 +29,5 @@ if command -v hyprctl >/dev/null 2>&1; then
     fi
 fi
 
+touch "$STATE_FILE"
 pkill -SIGUSR1 -x waybar >/dev/null 2>&1 || true

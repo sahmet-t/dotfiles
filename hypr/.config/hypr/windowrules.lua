@@ -5,7 +5,7 @@
 -- Ses Kontrolü (pwvucontrol)
 hl.window_rule({
     name = "float-pwvucontrol",
-    match = { class = "^(com\\.saivert\\.pwvucontrol|org\\.pulseaudio\\.pavucontrol)$" },
+    match = { class = "^(com\\.saivert\\.pwvucontrol)$" },
     float = true,
     center = true,
     size = { 760, 520 },
@@ -32,7 +32,7 @@ hl.window_rule({
 -- Tema & Sistem Ayar Araçları
 hl.window_rule({
     name = "float-system-tools",
-    match = { class = "^(nwg-look|qt6ct|cachyos-hello)$" },
+    match = { class = "^(qt6ct|cachyos-hello)$" },
     float = true,
     center = true,
     size = { 860, 600 },
@@ -70,14 +70,7 @@ hl.window_rule({
     center = true,
 })
 
--- Pear Desktop (YouTube Music) — Ghostty & Nautilus ile uyumlu buzlu cam saydamlığı
-hl.window_rule({
-    name = "pear-desktop-opacity",
-    match = { class = "^(com\\.github\\.th-ch\\.youtube-music|pear-desktop)$" },
-    opacity = "0.94 0.91",
-})
-
--- Spotify — Ghostty, Nautilus & Pear Desktop ile uyumlu buzlu cam saydamlığı
+-- Spotify — Ghostty & Nautilus ile uyumlu buzlu cam saydamlığı
 hl.window_rule({
     name = "spotify-opacity",
     match = { class = "^([Ss]potify)$" },

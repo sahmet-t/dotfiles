@@ -36,11 +36,11 @@ Before modifying configs or running installers, gather the user's actual hardwar
 | Monitor, scale, refresh rate | `hypr/.config/hypr/hyprland.lua`, `scripts/.local/bin/power-mode` | Replace `eDP-1`, `2560x1440@240` / `@60`, and `scale = 1.25` with the user's outputs. |
 | GPU env vars (NVIDIA / Intel) | `hypr/.config/hypr/hyprland.lua` | Add NVIDIA/Intel Wayland env vars if applicable; verify `misc.vrr` and cursor settings. |
 | Keyboard layout & touchpad | `hypr/.config/hypr/hyprland.lua`, `hypr/.config/hypr/hypridle*.conf` | Change `kb_layout = "tr"` in both `hyprland.lua` and `after_sleep_cmd` inside `hypridle*.conf`, and adjust touchpad preferences (`natural_scroll`, `tap_to_click`). |
-| Default apps & keybinds | `hypr/.config/hypr/keybinds.lua`, `hypr/.config/hypr/windowrules.lua` | Swap `zen-browser`, `ghostty`, `nautilus`, `pear-desktop`, `gnome-calculator`, etc. |
+| Default apps & keybinds | `hypr/.config/hypr/keybinds.lua`, `hypr/.config/hypr/windowrules.lua` | Swap `zen-browser`, `ghostty`, `nautilus`, `spotify-launch`, `gnome-calculator`, etc. |
 | Locale & Waybar modules | `waybar/.config/waybar/config.jsonc`, `hypr/.config/hypr/hyprlock.conf` | Change or remove `"locale": "tr_TR.UTF-8"`, localize Turkish labels (`hyprlock.conf` `placeholder_text`, Waybar, `scripts/`), drop `battery` / `custom/power-profile` on desktops, update click targets (`overskride`, `pwvucontrol`, `nm-connection-editor`). |
 | AC / battery names, idle & power tuning | `scripts/.local/bin/power-mode`, `system/power-mode-sys`, `hypr/.config/hypr/autostart.lua`, `hypr/.config/hypr/hypridle.conf` | Update `/sys/class/power_supply/ACAD` and `BAT0` to match the machine. Desktop users should skip `power-mode`, launch `hypridle` directly in `autostart.lua` (since `power-mode auto` normally starts `hypridle`), remove the `brightnessctl` backlight-dim listener from `hypridle.conf`, and confirm whether auto-suspend is wanted. |
 | System services & SDDM | `system/apply-system.sh`, `system/scx_loader.toml` | `apply-system.sh` installs `scx_lavd` (and disables `ananicy-cpp`), laptop power udev/systemd/sudoers rules, AND the `hypr-minimal` SDDM theme. Skip hardware/scheduler sections on non-compatible kernels or desktops; install only the SDDM section if desired. |
-| Packages & dual-boot RTC | `install.sh` | Review package list (`pear-desktop`, `awww`, `matugen`, `zen-browser-bin`, `overskride-bin`, `pwvucontrol`, `maplemono-nf`), note that `timedatectl set-local-rtc 0` keeps the RTC in UTC (use `RealTimeIsUniversal=1` on Windows dual-boot), and note `qt6ct/` can also be stowed if using Qt6 apps. |
+| Packages & dual-boot RTC | `install.sh` | Review package list (`spotify-launcher`, `spicetify-cli`, `awww`, `matugen`, `zen-browser-bin`, `overskride-bin`, `pwvucontrol`, `maplemono-nf`), note that `timedatectl set-local-rtc 0` keeps the RTC in UTC (use `RealTimeIsUniversal=1` on Windows dual-boot), and note `qt6ct/` and `spotify/` are stowed as well. |
 
 ### Step 3 — Safe Installation Protocol
 1. Present a short summary of the planned edits (adapted to the user's machine) before editing.
@@ -64,7 +64,7 @@ Every top-level app directory is a standalone GNU Stow package mirroring `$HOME`
 ## 4. Architecture Notes
 
 ### GNU Stow Layout vs. `system/`
-- User packages (`hypr`, `waybar`, `rofi`, `swaync`, `ghostty`, `btop`, `micro`, `paru`, `gtk`, `qt6ct`, `matugen`, `themes`, `scripts`) mirror `$HOME` and are linked via `stow --restow --target="$HOME" <pkg>`.
+- User packages (`hypr`, `waybar`, `rofi`, `swaync`, `ghostty`, `btop`, `micro`, `paru`, `gtk`, `qt6ct`, `matugen`, `themes`, `scripts`, `spotify`) mirror `$HOME` and are linked via `stow --restow --target="$HOME" <pkg>`.
 - `system/` is never stowed; it contains templates installed into `/etc`, `/usr/local/bin`, and `/usr/share/sddm/themes`.
 
 ### Hyprland 0.57+ Lua API vs. `.conf` Tools
@@ -78,7 +78,7 @@ Every top-level app directory is a standalone GNU Stow package mirroring `$HOME`
   - Preset palettes: `themes/.local/share/my-themes/<name>/palette.env` + `scripts/.local/bin/theme-apply`
   - Wallpaper-derived colors (`matugen --type scheme-fidelity`): `matugen/.config/matugen/config.toml` + `matugen/.config/matugen/templates/*`
   - Fonts: `scripts/.local/bin/font-apply` (state saved in `~/.local/state/my-theme/fonts.env`)
-- `theme-apply` also generates tinted Adwaita folder icons (`~/.local/share/icons/MyTheme-Adwaita`), styles Pear Desktop (`~/.config/pear-desktop/theme.css`), and runs `sddm-theme-sync` (runtime sync requires no `sudo`).
+- `theme-apply` also generates tinted Adwaita folder icons (`~/.local/share/icons/MyTheme-Adwaita`), styles Spotify (`~/.config/spicetify/Themes/Comfy/color.ini`), and runs `sddm-theme-sync` (runtime sync requires no `sudo`).
 - `btop` (TTY mode) and `micro` (`my-theme.micro`, ANSI-16) inherit Ghostty's palette without separate color files.
 
 ### Portable User Paths

@@ -10,9 +10,19 @@ TARGET_USER="@TARGET_USER@"
 TARGET_UID="@TARGET_UID@"
 
 is_on_ac() {
-    local online
-    online=$(cat /sys/class/power_supply/ACAD/online 2>/dev/null || echo 1)
-    [[ "$online" == "1" ]]
+    local found=0 ps ptype online
+    for ps in /sys/class/power_supply/*; do
+        [[ -r "$ps/type" && -r "$ps/online" ]] || continue
+        ptype=$(<"$ps/type")
+        case "$ptype" in
+            Mains|USB)
+                found=1
+                online=$(<"$ps/online")
+                [[ "$online" == "1" ]] && return 0
+                ;;
+        esac
+    done
+    (( found == 0 ))
 }
 
 write_sysfs() {
@@ -55,20 +65,20 @@ apply_hardware_profile() {
     fi
 
     if [[ "$prof" == "power-saver" ]]; then
-        # Pil / Maksimum Tasarruf & Sessizlik
-        write_sysfs /sys/devices/system/cpu/cpufreq/boost "0"
+        # Pil / Tasarruf & Akıcı Race-to-Idle (CPU Boost açık; frekans/TDP sınırını amd-pstate-epp EPP=power yönetir)
+        write_sysfs /sys/devices/system/cpu/cpufreq/boost "1"
         write_sysfs /sys/module/snd_hda_intel/parameters/power_save "1"
         write_sysfs /sys/module/pcie_aspm/parameters/policy "powersupersave"
         write_sysfs /proc/sys/vm/dirty_writeback_centisecs "1500"
         set_pci_runtime_pm "auto"
         set_wifi_powersave "on"
     else
-        # Priz (balanced veya performance) — Maksimum Tepkisellik & Düşük Gecikme
+        # Priz (balanced veya performance) — Maksimum Tepkisellik & Serin/Sessiz Boşta Çalışma
         write_sysfs /sys/devices/system/cpu/cpufreq/boost "1"
         write_sysfs /sys/module/snd_hda_intel/parameters/power_save "0"
         write_sysfs /sys/module/pcie_aspm/parameters/policy "default"
         write_sysfs /proc/sys/vm/dirty_writeback_centisecs "500"
-        set_pci_runtime_pm "on"
+        set_pci_runtime_pm "auto"
         set_wifi_powersave "off"
     fi
 }

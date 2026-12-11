@@ -40,22 +40,24 @@ PACMAN_PKGS=(
 
     # Hyprland & Masaüstü Bileşenleri
     hyprland waybar rofi swaync awww hyprlock hypridle hyprsunset
-    hyprshot satty cliphist wl-clipboard brightnessctl
+    grim slurp jq satty cliphist wl-clipboard brightnessctl
     polkit-gnome xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
     libnotify xdg-user-dirs pipewire-pulse wireplumber bluez bluez-utils
+    python-gobject ffmpeg
 
     # Günlük GUI Araçları & Terminal
     ghostty btop nautilus gvfs gvfs-mtp gnome-keyring gsettings-desktop-schemas
-    loupe celluloid sushi 7zip gnome-calculator pear-desktop playerctl
-    nm-connection-editor network-manager-applet
+    loupe celluloid sushi 7zip gnome-calculator spotify-launcher playerctl
+    nm-connection-editor
     adw-gtk-theme qt6ct qt6-wayland
 
     # Dotfiles & AUR Derleme Altyapısı
     stow git base-devel
 
     # Tema Motoru & Fontlar
-    matugen ttf-jetbrains-mono-nerd inter-font noto-fonts noto-fonts-emoji
-    ttf-ibm-plex ttf-fira-sans otf-geist-mono-nerd ttf-cascadia-code-nerd ttf-iosevkaterm-nerd
+    matugen ttf-jetbrains-mono-nerd inter-font adwaita-fonts noto-fonts noto-fonts-emoji
+    ttf-ibm-plex ttf-fira-sans ttf-opensans otf-geist-mono-nerd ttf-cascadia-code-nerd
+    ttf-iosevkaterm-nerd ttf-meslo-nerd ttf-fantasque-nerd
 )
 sudo pacman -Syu --needed "${PACMAN_PKGS[@]}"
 
@@ -93,7 +95,7 @@ PICTURES_DIR="${PICTURES_DIR:-$HOME/Pictures}"
 mkdir -p "$BACKUP_DIR" "$HOME/.config" "$HOME/.config/systemd/user" "$HOME/.local/bin" "$HOME/.local/share/applications" \
          "$PICTURES_DIR/Wallpapers" "$PICTURES_DIR/Screenshots"
 
-for dir in hypr waybar rofi swaync ghostty btop micro paru matugen gtk-3.0 gtk-4.0; do
+for dir in hypr waybar rofi swaync ghostty btop micro paru matugen gtk-3.0 gtk-4.0 qt6ct; do
     if [[ -e "$HOME/.config/$dir" && ! -L "$HOME/.config/$dir" ]]; then
         mv "$HOME/.config/$dir" "$BACKUP_DIR/"
     fi
@@ -103,10 +105,10 @@ done
 find "$DOTFILES_DIR" -not -path "$DOTFILES_DIR/.git/*" -type f -exec chmod 644 {} +
 chmod +x "$DOTFILES_DIR/scripts/.local/bin/"*
 chmod +x "$DOTFILES_DIR/scripts/.local/share/nautilus/scripts/"* 2>/dev/null || true
-chmod +x "$DOTFILES_DIR/install.sh"
+chmod +x "$DOTFILES_DIR/install.sh" "$DOTFILES_DIR/system/apply-system.sh" "$DOTFILES_DIR/system/power-mode-sys"
 
 cd "$DOTFILES_DIR"
-stow --restow --target="$HOME" hypr waybar rofi swaync ghostty btop micro paru gtk matugen themes scripts
+stow --restow --target="$HOME" hypr waybar rofi swaync ghostty btop micro paru gtk qt6ct matugen themes scripts spotify
 
 # GTK Koyu Tema, İmleç & Varsayılan Terminal / MIME Eşleştirmeleri
 if command -v gsettings >/dev/null 2>&1; then
@@ -136,6 +138,7 @@ fi
 GENERATED_FILES=(
     "hypr/.config/hypr/colors.lua"
     "hypr/.config/hypr/colors.conf"
+    "hypr/.config/hypr/font.conf"
     "waybar/.config/waybar/colors.css"
     "waybar/.config/waybar/font.css"
     "rofi/.config/rofi/colors.rasi"
@@ -158,9 +161,9 @@ if ! command -v paru >/dev/null 2>&1; then
 fi
 
 if command -v paru >/dev/null 2>&1; then
-    echo ">>> Hazır binary paketler kuruluyor: zen-browser-bin, overskride-bin, maplemono-nf..."
-    paru -S --needed --skipreview zen-browser-bin overskride-bin maplemono-nf \
-        || echo "UYARI: zen-browser-bin / overskride-bin / maplemono-nf kurulamadı; masaüstü açılınca elle kurabilirsin."
+    echo ">>> Hazır binary paketler kuruluyor: zen-browser-bin, overskride-bin, maplemono-nf, spicetify-cli..."
+    paru -S --needed zen-browser-bin overskride-bin maplemono-nf spicetify-cli \
+        || echo "UYARI: zen-browser-bin / overskride-bin / maplemono-nf / spicetify-cli kurulamadı; masaüstü açılınca elle kurabilirsin."
 
     echo ""
     echo "================================================================"
@@ -169,11 +172,11 @@ if command -v paru >/dev/null 2>&1; then
     echo "  Sistem DONMADI — lütfen Ctrl+C yapmadan bitmesini bekle!"
     echo "================================================================"
     echo ""
-    paru -S --needed --skipreview pwvucontrol \
+    paru -S --needed pwvucontrol \
         || echo "UYARI: pwvucontrol kurulamadı; masaüstü açılınca 'paru -S pwvucontrol' ile deneyebilirsin."
 else
     echo "UYARI: paru bulunamadı. Şu paketleri daha sonra elle kurabilirsin:"
-    echo "  zen-browser-bin overskride-bin pwvucontrol"
+    echo "  zen-browser-bin overskride-bin maplemono-nf spicetify-cli pwvucontrol"
 fi
 
 # 6. Tamamlandı

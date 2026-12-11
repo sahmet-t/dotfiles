@@ -26,6 +26,7 @@ hl.monitor({
 -- Ortam Değişkenleri (Saf AMD Radeon 780M + Wayland)
 hl.env("XCURSOR_THEME", "Adwaita")
 hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_THEME", "Adwaita")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
@@ -62,7 +63,7 @@ hl.config({
         rounding = 12,
         rounding_power = 2,
         active_opacity = 1.0,
-        inactive_opacity = 0.96,
+        inactive_opacity = 1.0,
 
         shadow = {
             enabled = true,

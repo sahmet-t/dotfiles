@@ -1,7 +1,7 @@
 configuration {
     modi: "drun,run,window";
     show-icons: true;
-    icon-theme: "Adwaita";
+    icon-theme: "MyTheme-Adwaita";
     display-drun: "Ara";
     drun-display-format: "{name}";
     location: 0;

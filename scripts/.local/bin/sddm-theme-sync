@@ -4,6 +4,7 @@
 # Kullanım:
 #   sddm-theme-sync
 #   sddm-theme-sync --wallpaper /yol/gorsel.jpg
+#   sddm-theme-sync --clear-wallpaper
 # ==============================================================================
 set -euo pipefail
 
@@ -20,11 +21,16 @@ if [[ ! -d "$SDDM_STATE_DIR" || ! -w "$SDDM_STATE_DIR" ]]; then
 fi
 
 WALLPAPER_ARG=""
+CLEAR_WALLPAPER=0
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --wallpaper)
             WALLPAPER_ARG="${2:-}"
             shift 2
+            ;;
+        --clear-wallpaper)
+            CLEAR_WALLPAPER=1
+            shift
             ;;
         *)
             shift
@@ -128,8 +134,10 @@ sync_wallpaper() {
     esac
 }
 
-# Duvar kağıdı: parametre geldiyse onu al; gelmediyse ve SDDM'de henüz görsel yoksa canlı oturumdan yakala
-if [[ -n "$WALLPAPER_ARG" ]]; then
+# Duvar kağıdı: --clear-wallpaper ise temizle; parametre geldiyse onu al; aksi hâlde SDDM'de görsel yoksa yakala
+if [[ "$CLEAR_WALLPAPER" -eq 1 ]]; then
+    rm -f "$SDDM_STATE_DIR/background.jpg" "$SDDM_STATE_DIR/background.png"
+elif [[ -n "$WALLPAPER_ARG" ]]; then
     sync_wallpaper "$WALLPAPER_ARG"
 elif [[ ! -f "$SDDM_STATE_DIR/background.jpg" && ! -f "$SDDM_STATE_DIR/background.png" ]]; then
     detected_wp="$(detect_current_wallpaper)"

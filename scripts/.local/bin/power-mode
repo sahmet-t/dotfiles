@@ -14,24 +14,42 @@ HYPRIDLE_AC="$HOME/.config/hypr/hypridle.conf"
 HYPRIDLE_BAT="$HOME/.config/hypr/hypridle-battery.conf"
 
 is_on_ac() {
-    local online
-    online=$(cat /sys/class/power_supply/ACAD/online 2>/dev/null || echo 1)
-    [[ "$online" == "1" ]]
+    local found=0 ps ptype online
+    for ps in /sys/class/power_supply/*; do
+        [[ -r "$ps/type" && -r "$ps/online" ]] || continue
+        ptype=$(<"$ps/type")
+        case "$ptype" in
+            Mains|USB)
+                found=1
+                online=$(<"$ps/online")
+                [[ "$online" == "1" ]] && return 0
+                ;;
+        esac
+    done
+    # Güç kaynağı bilgisi hiç okunamadıysa masaüstü/priz varsay
+    (( found == 0 ))
 }
 
 get_profile() {
     local prof=""
-    if command -v powerprofilesctl >/dev/null 2>&1; then
-        prof=$(powerprofilesctl get 2>/dev/null || true)
+    # Önce hafif C ikilisi (busctl) ile oku — her polling'de Python3 (powerprofilesctl) başlatma
+    if command -v busctl >/dev/null 2>&1; then
+        prof=$(busctl get-property org.freedesktop.UPower.PowerProfiles \
+            /org/freedesktop/UPower/PowerProfiles \
+            org.freedesktop.UPower.PowerProfiles ActiveProfile 2>/dev/null \
+            | awk -F'"' '{print $2}' || true)
     fi
-    if [[ -z "$prof" ]]; then
-        case "$(cat /sys/firmware/acpi/platform_profile 2>/dev/null || echo balanced)" in
+    if [[ -z "$prof" && -r /sys/firmware/acpi/platform_profile ]]; then
+        case "$(</sys/firmware/acpi/platform_profile)" in
             low-power)   prof="power-saver" ;;
             performance) prof="performance" ;;
             *)           prof="balanced" ;;
         esac
     fi
-    echo "$prof"
+    if [[ -z "$prof" ]] && command -v powerprofilesctl >/dev/null 2>&1; then
+        prof=$(powerprofilesctl get 2>/dev/null || true)
+    fi
+    echo "${prof:-balanced}"
 }
 
 get_sched_info() {

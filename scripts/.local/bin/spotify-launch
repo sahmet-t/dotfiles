@@ -6,8 +6,12 @@ set -euo pipefail
 
 SPOTIFY_DIR="$HOME/.local/share/spotify-launcher/install/usr/share/spotify"
 
-# 1. Güncelleme varsa indir (offline veya ağ hatasında açılışı engelleme)
-spotify-launcher --no-exec >/dev/null 2>&1 || true
+# 1. Güncelleme varsa kısa zaman aşımıyla indir (kurulum zaten varsa yavaş ağda açılışı kilitleme)
+if [[ -d "$SPOTIFY_DIR/Apps" ]]; then
+    timeout 4 spotify-launcher --timeout 3 --download-attempts 1 --no-exec >/dev/null 2>&1 || true
+else
+    spotify-launcher --no-exec >/dev/null 2>&1 || true
+fi
 
 # 2. Yeni Spotify sürümü geldiyse Apps/xpui klasörü sıfırlanır (yalnızca xpui.spa kalır)
 if command -v spicetify >/dev/null 2>&1; then
