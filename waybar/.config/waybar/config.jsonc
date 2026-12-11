@@ -147,7 +147,11 @@
         "format": "{icon} {capacity}%",
         "format-charging": "󰂄 {capacity}%",
         "format-plugged": "󰚥 {capacity}%",
-        "tooltip-format": "{timeTo}\nAnlık tüketim: {power} W",
+        "format-full": "󰚥 {capacity}%",
+        "tooltip-format": "{timeTo}\nAnlık tüketim: {power:.1f} W",
+        "tooltip-format-charging": "{timeTo}\nŞarj gücü: {power:.1f} W",
+        "tooltip-format-plugged": "Prizde · Pil dolu ({capacity}%)",
+        "tooltip-format-full": "Prizde · Pil dolu ({capacity}%)",
         "format-icons": ["󰂎", "󰁺", "󰁼", "󰁾", "󰂀", "󰂂", "󰁹"]
     },
 
