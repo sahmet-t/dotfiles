@@ -26,7 +26,7 @@ Before modifying configs or running installers, gather the user's actual hardwar
 - **Displays:** `hyprctl monitors` (or `wlr-randr`) — connector name (`eDP-1`, `DP-1`, `HDMI-A-1`, etc.), native resolution, refresh rates, preferred scale.
 - **Form factor & power supplies:** `ls /sys/class/power_supply/` — desktop vs. laptop, plus exact AC (`ACAD`, `AC`, `AC0`, `ADP1`, …) and battery (`BAT0`, `BAT1`, …) names.
 - **Locale & keyboard:** `localectl status` — keyboard layout (`kb_layout`), Waybar clock locale, and whether Turkish labels/prompts in Waybar and `scripts/` should be localized.
-- **Dual-boot:** Ask if Windows dual-boot is present. `install.sh` runs `timedatectl set-local-rtc 1`; skip this on Linux-only machines.
+- **Dual-boot:** Ask if Windows dual-boot is present. `install.sh` runs `timedatectl set-local-rtc 0` to keep the hardware clock in UTC; on Windows dual-boot, configure `RealTimeIsUniversal=1` in Windows to prevent clock drift.
 - **Existing configs & preferred apps:** Check `~/.config/{hypr,waybar,rofi,swaync,ghostty,btop,micro,paru,gtk-3.0,gtk-4.0,matugen,qt6ct}` for conflicts and ask which default apps (browser, terminal, file manager, music player) the user prefers.
 
 ### Step 2 — Files to Adapt
@@ -40,7 +40,7 @@ Before modifying configs or running installers, gather the user's actual hardwar
 | Locale & Waybar modules | `waybar/.config/waybar/config.jsonc`, `hypr/.config/hypr/hyprlock.conf` | Change or remove `"locale": "tr_TR.UTF-8"`, localize Turkish labels (`hyprlock.conf` `placeholder_text`, Waybar, `scripts/`), drop `battery` / `custom/power-profile` on desktops, update click targets (`overskride`, `pwvucontrol`, `nm-connection-editor`). |
 | AC / battery names, idle & power tuning | `scripts/.local/bin/power-mode`, `system/power-mode-sys`, `hypr/.config/hypr/autostart.lua`, `hypr/.config/hypr/hypridle.conf` | Update `/sys/class/power_supply/ACAD` and `BAT0` to match the machine. Desktop users should skip `power-mode`, launch `hypridle` directly in `autostart.lua` (since `power-mode auto` normally starts `hypridle`), remove the `brightnessctl` backlight-dim listener from `hypridle.conf`, and confirm whether auto-suspend is wanted. |
 | System services & SDDM | `system/apply-system.sh`, `system/scx_loader.toml` | `apply-system.sh` installs `scx_lavd` (and disables `ananicy-cpp`), laptop power udev/systemd/sudoers rules, AND the `hypr-minimal` SDDM theme. Skip hardware/scheduler sections on non-compatible kernels or desktops; install only the SDDM section if desired. |
-| Packages & dual-boot RTC | `install.sh` | Review package list (`pear-desktop`, `awww`, `matugen`, `zen-browser-bin`, `overskride-bin`, `pwvucontrol`, `maplemono-nf`), skip `timedatectl set-local-rtc 1` if Linux-only, and note `qt6ct/` can also be stowed if using Qt6 apps. |
+| Packages & dual-boot RTC | `install.sh` | Review package list (`pear-desktop`, `awww`, `matugen`, `zen-browser-bin`, `overskride-bin`, `pwvucontrol`, `maplemono-nf`), note that `timedatectl set-local-rtc 0` keeps the RTC in UTC (use `RealTimeIsUniversal=1` on Windows dual-boot), and note `qt6ct/` can also be stowed if using Qt6 apps. |
 
 ### Step 3 — Safe Installation Protocol
 1. Present a short summary of the planned edits (adapted to the user's machine) before editing.

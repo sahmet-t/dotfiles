@@ -65,8 +65,8 @@ echo "[3/6] SDDM, Bluetooth ve dual-boot saati ayarlanıyor..."
 sudo systemctl enable sddm || true
 sudo systemctl enable --now bluetooth || true
 
-# Dual-Boot Windows 11 ile saat kaymasını önle
-sudo timedatectl set-local-rtc 1 --adjust-system-clock || true
+# RTC'yi UTC tut (Linux standardı; Windows 11 dual-boot için Windows'ta RealTimeIsUniversal=1 kullanılır)
+sudo timedatectl set-local-rtc 0 || true
 
 # swaync ile D-Bus üzerinde çakışabilecek bildirim servislerini kontrol et (No Desktop'ta sessizce geçer)
 CONFLICT_DAEMONS=()
