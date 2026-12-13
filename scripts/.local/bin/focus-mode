@@ -1,0 +1,125 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# focus-mode — Ekran Kararma, Kilit ve Otomatik Uyku Engelleyici (Caffeine)
+# systemd-inhibit --what=idle kullanır; hypridle çalışmaya devam ettiği için
+# kapak kapatma (before_sleep_cmd) ve uyanma (after_sleep_cmd) kuralları bozulmaz.
+# Kullanım: focus-mode [status|toggle|on|off|refresh] [--notify]
+# ==============================================================================
+set -euo pipefail
+
+RUN_DIR="${XDG_RUNTIME_DIR:-/tmp}/focus-mode"
+PID_FILE="$RUN_DIR/inhibit.pid"
+LOCK_FILE="$RUN_DIR/focus-mode.lock"
+SIGNAL=11
+
+cmd="${1:-status}"
+NOTIFY=0
+for arg in "$@"; do
+    [[ "$arg" == "--notify" ]] && NOTIFY=1
+done
+
+is_active() {
+    [[ -r "$PID_FILE" ]] || return 1
+    local pid
+    pid=$(<"$PID_FILE")
+    [[ "$pid" =~ ^[0-9]+$ ]] || { rm -f "$PID_FILE"; return 1; }
+    if kill -0 "$pid" 2>/dev/null && [[ -r "/proc/$pid/cmdline" ]] && tr '\0' ' ' < "/proc/$pid/cmdline" | grep -Fq "systemd-inhibit"; then
+        return 0
+    fi
+    rm -f "$PID_FILE"
+    return 1
+}
+
+notify_waybar() {
+    pkill -RTMIN+"$SIGNAL" waybar >/dev/null 2>&1 || true
+}
+
+send_notify() {
+    (( NOTIFY == 1 )) || return 0
+    command -v notify-send >/dev/null 2>&1 || return 0
+    notify-send -t 2000 -h string:x-canonical-private-synchronous:focus-mode "$1" "$2" >/dev/null 2>&1 || true
+}
+
+stop_inhibit() {
+    if [[ -r "$PID_FILE" ]]; then
+        local pid
+        pid=$(<"$PID_FILE")
+        if [[ "$pid" =~ ^[0-9]+$ ]]; then
+            pkill -P "$pid" >/dev/null 2>&1 || true
+            kill "$pid" >/dev/null 2>&1 || true
+        fi
+        rm -f "$PID_FILE"
+    fi
+}
+
+start_inhibit() {
+    is_active && return 0
+    mkdir -p "$RUN_DIR"
+    nohup systemd-inhibit \
+        --what=idle \
+        --who="Odak Modu" \
+        --why="Ekran kararma ve uyku engellendi" \
+        --mode=block \
+        sleep infinity </dev/null >/dev/null 2>&1 &
+    local pid=$!
+    disown "$pid" 2>/dev/null || true
+    sleep 0.08
+    if kill -0 "$pid" 2>/dev/null; then
+        printf '%s\n' "$pid" > "$PID_FILE"
+        return 0
+    fi
+    rm -f "$PID_FILE"
+    return 1
+}
+
+if [[ "$cmd" == "status" ]]; then
+    if is_active; then
+        printf '{"text":"󰅶","tooltip":"Odak Modu: Açık\\nEkran kararma, kilit ve otomatik uyku durduruldu\\n\\nSol tık / Super+I: Kapat","class":"active"}\n'
+    else
+        printf '{"text":"󰾪","tooltip":"Odak Modu: Kapalı\\nNormal ekran ve uyku süreleri aktif\\n\\nSol tık / Super+I: Aç","class":"off"}\n'
+    fi
+    exit 0
+fi
+
+mkdir -p "$RUN_DIR"
+exec 9>"$LOCK_FILE"
+flock -w 2 9 || exit 0
+
+case "$cmd" in
+    toggle)
+        if is_active; then
+            stop_inhibit
+            send_notify "Odak Modu Kapalı" "Normal ekran kararma ve uyku süreleri aktif."
+        else
+            if start_inhibit; then
+                send_notify "Odak Modu Açık" "Ekran kararma, kilit ve otomatik uyku durduruldu."
+            else
+                send_notify "Odak Modu Hatası" "systemd-inhibit başlatılamadı."
+            fi
+        fi
+        ;;
+    on)
+        if start_inhibit; then
+            send_notify "Odak Modu Açık" "Ekran kararma, kilit ve otomatik uyku durduruldu."
+        fi
+        ;;
+    off)
+        stop_inhibit
+        send_notify "Odak Modu Kapalı" "Normal ekran kararma ve uyku süreleri aktif."
+        ;;
+    refresh)
+        # hypridle yeniden başlatıldığında (örn. AC/Pil geçişi) D-Bus sinyalini tazele
+        if is_active; then
+            stop_inhibit
+            sleep 0.05
+            start_inhibit || true
+        fi
+        ;;
+    *)
+        echo "Kullanım: focus-mode [status|toggle|on|off|refresh] [--notify]" >&2
+        exit 1
+        ;;
+esac
+
+flock -u 9
+notify_waybar

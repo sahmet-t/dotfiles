@@ -68,25 +68,6 @@ get_sched_info() {
     fi
 }
 
-get_watt_info() {
-    local status uw
-    status=$(cat /sys/class/power_supply/BAT0/status 2>/dev/null || echo "Unknown")
-    uw=$(cat /sys/class/power_supply/BAT0/power_now 2>/dev/null || echo 0)
-    if [[ "$uw" =~ ^[0-9]+$ ]] && (( uw > 0 )); then
-        awk -v uw="$uw" -v st="$status" 'BEGIN {
-            w = uw / 1000000.0;
-            if (st == "Charging") printf "+%.1f W (Şarj)", w;
-            else printf "%.1f W", w;
-        }'
-    else
-        if is_on_ac; then
-            echo "Prizde (Dolu)"
-        else
-            echo "—"
-        fi
-    fi
-}
-
 get_refresh_rate() {
     local hz=""
     if command -v hyprctl >/dev/null 2>&1 && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
@@ -122,15 +103,30 @@ switch_hypridle() {
     # Hyprland'ın kendi ortamı ve cgroup'u içinde başlat:
     # udev -> power-mode-sync.service (Type=oneshot) bitince systemd tarafından öldürülmez
     # ve WAYLAND_DISPLAY / DBUS ortam değişkenlerini Hyprland'dan doğrudan devralır.
+    local started=0
     if command -v hyprctl >/dev/null 2>&1 && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
-        hyprctl eval "hl.exec_cmd('hypridle -c ${target_cfg}')" >/dev/null 2>&1 && return 0
+        if hyprctl eval "hl.exec_cmd('hypridle -c ${target_cfg}')" >/dev/null 2>&1; then
+            started=1
+        fi
     fi
-    if [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
-        local w_sock
-        w_sock=$(find "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" -maxdepth 1 -type s -name 'wayland-[0-9]*' ! -name 'wayland-*-*' 2>/dev/null | head -n 1 || true)
-        [[ -n "$w_sock" ]] && export WAYLAND_DISPLAY="$(basename "$w_sock")"
+    if (( started == 0 )); then
+        if [[ -z "${WAYLAND_DISPLAY:-}" ]]; then
+            local w_sock
+            w_sock=$(find "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}" -maxdepth 1 -type s -name 'wayland-[0-9]*' ! -name 'wayland-*-*' 2>/dev/null | head -n 1 || true)
+            [[ -n "$w_sock" ]] && export WAYLAND_DISPLAY="$(basename "$w_sock")"
+        fi
+        setsid -f hypridle -c "$target_cfg" </dev/null >/dev/null 2>&1 || true
     fi
-    setsid -f hypridle -c "$target_cfg" </dev/null >/dev/null 2>&1 || true
+    # Odak modu açıksa yeni başlayan hypridle'ın BlockInhibited sinyalini kesin yakalaması için
+    # Hyprland cgroup'u içinde tazele (oneshot systemd servisi bitince öldürülmesin)
+    if [[ -x "$HOME/.local/bin/focus-mode" && -r "${XDG_RUNTIME_DIR:-/tmp}/focus-mode/inhibit.pid" ]]; then
+        if command -v hyprctl >/dev/null 2>&1 && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+            hyprctl eval "hl.exec_cmd('sh -c \"sleep 0.35 && ~/.local/bin/focus-mode refresh\"')" >/dev/null 2>&1 || true
+        else
+            sleep 0.35
+            "$HOME/.local/bin/focus-mode" refresh >/dev/null 2>&1 || true
+        fi
+    fi
 }
 
 apply_hyprland_profile() {
@@ -181,7 +177,6 @@ cmd="${1:-status}"
 
 if [[ "$cmd" == "status" ]]; then
     prof=$(get_profile)
-    watt=$(get_watt_info)
     sched=$(get_sched_info)
     boost=$(cat /sys/devices/system/cpu/cpufreq/boost 2>/dev/null || echo "?")
     epp=$(cat /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference 2>/dev/null || echo "?")
@@ -217,7 +212,7 @@ if [[ "$cmd" == "status" ]]; then
             ;;
     esac
 
-    tooltip="Güç Profili: ${label} (${src})\\nTüketim: ${watt}\\nZamanlayıcı: ${sched}\\nEkran: ${hz} · Boost: ${boost_txt}\\nEPP: ${epp}\\n\\nSol tık: Profil değiştir · Orta tık: Otomatik AC/Pil"
+    tooltip="Güç Profili: ${label} (${src})\\nZamanlayıcı: ${sched}\\nEkran: ${hz} · Boost: ${boost_txt}\\nEPP: ${epp}\\n\\nSol tık: Profil değiştir · Orta tık: Otomatik AC/Pil"
     printf '{"text":"%s","tooltip":"%s","class":"%s"}\n' "$icon" "$tooltip" "$cls"
     exit 0
 fi

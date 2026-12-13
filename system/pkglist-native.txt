@@ -59,6 +59,7 @@ ghostty
 git
 gnome-calculator
 gnome-keyring
+grim
 gst-libav
 gst-plugin-pipewire
 gst-plugin-va
@@ -76,6 +77,7 @@ hyprlock
 hyprsunset
 inetutils
 inter-font
+kdeconnect
 less
 libdvdcss
 libgsf
@@ -143,6 +145,7 @@ rsync
 satty
 sddm
 sg3_utils
+slurp
 smartmontools
 snapper
 sof-firmware

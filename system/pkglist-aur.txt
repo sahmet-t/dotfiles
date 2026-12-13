@@ -1,3 +1,4 @@
 maplemono-nf
 overskride-bin
 spicetify-cli
+stremio

@@ -17,6 +17,7 @@
     ],
     "modules-right": [
         "tray",
+        "custom/focus-mode",
         "custom/nightlight",
         "custom/theme",
         "network",
@@ -83,6 +84,14 @@
         "spacing": 8
     },
 
+    "custom/focus-mode": {
+        "return-type": "json",
+        "exec": "~/.local/bin/focus-mode status",
+        "interval": 30,
+        "signal": 11,
+        "on-click": "~/.local/bin/focus-mode toggle"
+    },
+
     "custom/nightlight": {
         "return-type": "json",
         "exec": "~/.local/bin/night-light status",
@@ -133,13 +142,14 @@
     "custom/power-profile": {
         "return-type": "json",
         "exec": "~/.local/bin/power-mode status",
-        "interval": 30,
+        "interval": 60,
         "signal": 9,
         "on-click": "~/.local/bin/power-mode cycle",
         "on-click-middle": "~/.local/bin/power-mode auto"
     },
 
     "battery": {
+        "interval": 15,
         "states": {
             "warning": 25,
             "critical": 12

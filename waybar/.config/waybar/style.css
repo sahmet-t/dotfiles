@@ -40,6 +40,7 @@ window#waybar {
 
 #clock,
 #tray,
+#custom-focus-mode,
 #custom-nightlight,
 #custom-theme,
 #network,
@@ -51,6 +52,15 @@ window#waybar {
 #custom-power {
     padding: 0 8px;
     color: @fg;
+}
+
+#custom-focus-mode {
+    font-size: 15px;
+    color: @fg_muted;
+}
+
+#custom-focus-mode.active {
+    color: @accent;
 }
 
 #custom-nightlight {
