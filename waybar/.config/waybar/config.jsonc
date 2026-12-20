@@ -23,6 +23,7 @@
         "network",
         "bluetooth",
         "pulseaudio",
+        "backlight",
         "custom/power-profile",
         "battery",
         "custom/notification",
@@ -135,8 +136,17 @@
         "format-icons": {
             "default": ["󰕿", "󰖀", "󰕾"]
         },
+        "scroll-step": 5,
         "on-click": "pwvucontrol",
         "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    },
+
+    "backlight": {
+        "format": "{icon}  {percent}%",
+        "format-icons": ["󰃞", "󰃟", "󰃠"],
+        "on-scroll-up": "brightnessctl set 5%+",
+        "on-scroll-down": "brightnessctl -n set 5%-",
+        "tooltip-format": "Parlaklık: {percent}%\nTekerlek: Artır / Azalt"
     },
 
     "custom/power-profile": {
