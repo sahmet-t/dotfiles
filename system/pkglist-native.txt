@@ -22,6 +22,7 @@ brightnessctl
 btop
 btrfs-assistant
 btrfs-progs
+cachy-update
 cachyos-drm-awaiter
 cachyos-fish-config
 cachyos-hello
