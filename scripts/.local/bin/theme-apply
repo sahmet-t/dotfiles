@@ -112,6 +112,53 @@ PY
     fi
 }
 
+sync_zen_theme() {
+    local colors_src="$STATE_DIR/zen-colors.css"
+    local tpl_dir="$HOME/.local/share/zen-theme"
+    [[ -f "$colors_src" && -d "$tpl_dir" ]] || return 0
+
+    local zen_root prof chrome_dir target import_line tmp_file
+    for zen_root in "$HOME/.config/zen" "$HOME/.zen"; do
+        [[ -d "$zen_root" ]] || continue
+        for prof in "$zen_root"/*; do
+            [[ -d "$prof" ]] || continue
+            [[ -f "$prof/prefs.js" || -d "$prof/chrome" ]] || continue
+
+            chrome_dir="$prof/chrome"
+            mkdir -p "$chrome_dir"
+
+            cp -f "$colors_src" "$chrome_dir/my-theme-colors.css"
+            cp -f "$tpl_dir/my-theme-chrome.css" "$chrome_dir/my-theme-chrome.css"
+            cp -f "$tpl_dir/my-theme-content.css" "$chrome_dir/my-theme-content.css"
+
+            for pair in "userChrome.css:my-theme-chrome.css" "userContent.css:my-theme-content.css"; do
+                target="$chrome_dir/${pair%%:*}"
+                import_line="@import \"${pair##*:}\";"
+                if [[ ! -f "$target" ]]; then
+                    printf '%s\n' "$import_line" > "$target"
+                elif ! grep -Fq "${pair##*:}" "$target"; then
+                    tmp_file="$(mktemp)"
+                    { printf '%s\n' "$import_line"; cat "$target"; } > "$tmp_file"
+                    mv "$tmp_file" "$target"
+                fi
+            done
+
+            if [[ ! -f "$prof/user.js" ]] || ! grep -Fq "toolkit.legacyUserProfileCustomizations.stylesheets" "$prof/user.js"; then
+                printf 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);\n' >> "$prof/user.js"
+            fi
+            if ! grep -Fq "zen.widget.linux.transparency" "$prof/user.js"; then
+                printf 'user_pref("zen.widget.linux.transparency", true);\n' >> "$prof/user.js"
+            fi
+            if ! grep -Fq "browser.tabs.allow_transparent_browser" "$prof/user.js"; then
+                printf 'user_pref("browser.tabs.allow_transparent_browser", true);\n' >> "$prof/user.js"
+            fi
+            if ! grep -Fq "zen.theme.acrylic-sidebar" "$prof/user.js"; then
+                printf 'user_pref("zen.theme.acrylic-sidebar", true);\n' >> "$prof/user.js"
+            fi
+        done
+    done
+}
+
 reload_apps() {
     hyprctl reload >/dev/null 2>&1 || true
     pkill -SIGUSR2 waybar >/dev/null 2>&1 || true
@@ -337,6 +384,24 @@ pagelink-active    = ${acc_s}
 radio-btn-active   = ${acc_s}
 EOF
 
+    # 8. Zen Browser (userChrome + userContent + Boosts değişkenleri)
+    write_clean "$STATE_DIR/zen-colors.css" <<EOF
+/* Tema: ${THEME_NAME} — Zen Browser tema değişkenleri */
+:root {
+    --my-theme-bg: ${BG};
+    --my-theme-bg-alt: ${BG_ALT};
+    --my-theme-sidebar: ${sidebar};
+    --my-theme-surface: ${SURFACE};
+    --my-theme-fg: ${FG};
+    --my-theme-fg-muted: ${FG_MUTED};
+    --my-theme-accent: ${ACCENT};
+    --my-theme-accent-alt: ${ACCENT_ALT};
+    --my-theme-accent-fg: ${ACCENT_FG};
+    --my-theme-urgent: ${URGENT};
+}
+EOF
+    sync_zen_theme
+
     # Tema klasöründe duvar kağıdı varsa uygula
     local wp
     wp=$(find -L "$theme_dir" -maxdepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | head -n 1 || true)
@@ -372,6 +437,7 @@ apply_wallpaper() {
         matugen image "$img" --type scheme-fidelity --source-color-index 0 -m dark \
             || matugen image "$img" --type scheme-fidelity -m dark
     fi
+    sync_zen_theme
 
     local accent_hex=""
     if [[ -f "$HOME/.config/waybar/colors.css" ]]; then

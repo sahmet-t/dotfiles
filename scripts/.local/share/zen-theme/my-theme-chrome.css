@@ -1,0 +1,116 @@
+/* ==============================================================================
+ * Zen Browser — Sistem Teması & Saydam Buzlu Cam Kenar Çubuğu (userChrome)
+ * Normal modda Hyprland blur, Compact modda .zen-toolbar-background acrylic blur.
+ * theme-apply tarafından yönetilir; kişisel kurallarını userChrome.css içine ekle.
+ * ============================================================================== */
+@import "my-theme-colors.css";
+
+:root {
+    --my-theme-glass-sidebar: color-mix(in srgb, var(--my-theme-sidebar) 54%, transparent);
+    --my-theme-glass-compact: color-mix(in srgb, var(--my-theme-sidebar) 64%, transparent);
+    --my-theme-glass-surface: color-mix(in srgb, var(--my-theme-surface) 62%, transparent);
+    --my-theme-glass-hover: color-mix(in srgb, var(--my-theme-surface) 78%, transparent);
+    --my-theme-glass-border: color-mix(in srgb, var(--my-theme-accent) 32%, transparent);
+
+    /* Zen çekirdek renk değişkenleri */
+    --zen-primary-color: var(--my-theme-accent) !important;
+    --zen-colors-primary: var(--my-theme-accent) !important;
+    --zen-colors-secondary: var(--my-theme-glass-surface) !important;
+    --zen-colors-tertiary: var(--my-theme-bg-alt) !important;
+    --zen-colors-border: var(--my-theme-glass-border) !important;
+    --zen-main-browser-background: var(--my-theme-glass-sidebar) !important;
+    --zen-main-browser-background-toolbar: var(--my-theme-glass-sidebar) !important;
+    --zen-themed-toolbar-bg: var(--my-theme-glass-sidebar) !important;
+    --zen-themed-toolbar-bg-transparent: transparent !important;
+    --zen-compact-mode-toolbar-background: var(--my-theme-glass-compact) !important;
+    --zen-compact-mode-toolbar-acrylic-background: var(--my-theme-glass-compact) !important;
+    --zen-compact-mode-toolbar-outline-color: var(--my-theme-glass-border) !important;
+    --zen-dialog-background: color-mix(in srgb, var(--my-theme-bg-alt) 85%, transparent) !important;
+    --zen-urlbar-background: color-mix(in srgb, var(--my-theme-bg-alt) 82%, transparent) !important;
+    --zen-toolbar-element-bg: var(--my-theme-glass-surface) !important;
+    --zen-toolbar-element-bg-hover: var(--my-theme-glass-hover) !important;
+
+    /* Firefox / araç çubuğu & sekme değişkenleri */
+    --lwt-accent-color: transparent !important;
+    --lwt-text-color: var(--my-theme-fg) !important;
+    --toolbar-bgcolor: transparent !important;
+    --toolbar-color: var(--my-theme-fg) !important;
+    --toolbar-field-background-color: var(--my-theme-glass-surface) !important;
+    --toolbar-field-color: var(--my-theme-fg) !important;
+    --toolbar-field-border-color: var(--my-theme-glass-border) !important;
+    --toolbar-field-focus-background-color: var(--my-theme-bg-alt) !important;
+    --toolbar-field-focus-color: var(--my-theme-fg) !important;
+    --urlbar-box-bgcolor: var(--my-theme-glass-surface) !important;
+    --urlbar-box-text-color: var(--my-theme-fg) !important;
+    --tab-selected-bgcolor: var(--my-theme-glass-surface) !important;
+    --tab-selected-textcolor: var(--my-theme-fg) !important;
+
+    /* Açılır menüler & paneller */
+    --arrowpanel-background: color-mix(in srgb, var(--my-theme-bg-alt) 88%, transparent) !important;
+    --arrowpanel-color: var(--my-theme-fg) !important;
+    --arrowpanel-border-color: var(--my-theme-glass-border) !important;
+    --panel-description-color: var(--my-theme-fg-muted) !important;
+    --autocomplete-popup-background: color-mix(in srgb, var(--my-theme-bg-alt) 88%, transparent) !important;
+    --autocomplete-popup-color: var(--my-theme-fg) !important;
+    --autocomplete-popup-highlight-background: var(--my-theme-surface) !important;
+    --autocomplete-popup-highlight-color: var(--my-theme-fg) !important;
+    --focus-outline-color: var(--my-theme-accent) !important;
+}
+
+/* Ana pencere katmanlarını Linux/Hyprland saydamlığı için temizle */
+#main-window,
+#browser,
+#zen-main-app-wrapper,
+#zen-appcontent-wrapper,
+#zen-sidebar-splitter,
+#TabsToolbar,
+#zen-sidebar-top-buttons {
+    appearance: none !important;
+    background: transparent !important;
+    background-image: none !important;
+}
+
+#zen-browser-background {
+    background: var(--my-theme-glass-sidebar) !important;
+    background-image: none !important;
+}
+
+/* Normal modda kenar çubuğu (Hyprland blur ile) */
+#navigator-toolbox,
+#titlebar {
+    appearance: none !important;
+    background: var(--my-theme-glass-sidebar) !important;
+    background-image: none !important;
+}
+
+/* Compact modda yüzen panel: çift katmanı kaldır, sadece .zen-toolbar-background buzlu cam olsun */
+:root[zen-compact-mode="true"] #navigator-toolbox,
+:root[zen-compact-mode="true"] #titlebar {
+    background: transparent !important;
+    background-image: none !important;
+}
+
+.zen-toolbar-background {
+    background: var(--my-theme-glass-compact) !important;
+    background-image: none !important;
+    backdrop-filter: blur(18px) saturate(130%) !important;
+}
+
+.zen-toolbar-background::before,
+.zen-toolbar-background::after {
+    background: transparent !important;
+    background-image: none !important;
+    outline: 1px solid var(--my-theme-glass-border) !important;
+}
+
+/* Aktif sekme & floating URL bar için ince tema vurgusu */
+.tabbrowser-tab[selected="true"] .tab-background {
+    background-color: var(--my-theme-glass-surface) !important;
+    border: 1px solid var(--my-theme-glass-border) !important;
+}
+
+#urlbar[open] > #urlbar-background {
+    background-color: color-mix(in srgb, var(--my-theme-bg-alt) 82%, transparent) !important;
+    backdrop-filter: blur(20px) saturate(135%) !important;
+    border: 1px solid var(--my-theme-glass-border) !important;
+}

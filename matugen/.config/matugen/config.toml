@@ -40,3 +40,7 @@ output_path = "~/.config/gtk-4.0/colors.css"
 [templates.spicetify]
 input_path = "~/.config/matugen/templates/spicetify-comfy.ini"
 output_path = "~/.config/spicetify/Themes/Comfy/color.ini"
+
+[templates.zen]
+input_path = "~/.config/matugen/templates/zen-colors.css"
+output_path = "~/.local/state/my-theme/zen-colors.css"

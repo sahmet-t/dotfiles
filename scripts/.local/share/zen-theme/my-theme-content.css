@@ -1,0 +1,38 @@
+/* ==============================================================================
+ * Zen Browser — Dahili Sayfalar & Boosts Renk Değişkenleri (userContent)
+ * :root üzerindeki --my-theme-* değişkenleri Boosts CSS/JS içinden de okunabilir.
+ * ============================================================================== */
+@import "my-theme-colors.css";
+
+@-moz-document url-prefix("about:") {
+    :root {
+        --newtab-background-color: var(--my-theme-bg) !important;
+        --newtab-background-color-secondary: var(--my-theme-bg-alt) !important;
+        --newtab-text-primary-color: var(--my-theme-fg) !important;
+        --newtab-text-secondary-color: var(--my-theme-fg-muted) !important;
+        --newtab-primary-action-background: var(--my-theme-accent) !important;
+        --newtab-primary-action-text-color: var(--my-theme-accent-fg) !important;
+        --newtab-element-hover-color: var(--my-theme-surface) !important;
+
+        --in-content-page-background: var(--my-theme-bg) !important;
+        --in-content-page-color: var(--my-theme-fg) !important;
+        --in-content-box-background: var(--my-theme-bg-alt) !important;
+        --in-content-box-background-odd: var(--my-theme-sidebar) !important;
+        --in-content-box-border-color: var(--my-theme-surface) !important;
+        --in-content-border-color: var(--my-theme-surface) !important;
+        --in-content-accent-color: var(--my-theme-accent) !important;
+        --in-content-accent-color-active: var(--my-theme-accent-alt) !important;
+        --in-content-primary-button-background: var(--my-theme-accent) !important;
+        --in-content-primary-button-text-color: var(--my-theme-accent-fg) !important;
+        --in-content-link-color: var(--my-theme-accent) !important;
+        --in-content-focus-outline-color: var(--my-theme-accent) !important;
+    }
+}
+
+@-moz-document url("about:blank"), url("about:newtab"), url("about:home") {
+    html,
+    body {
+        background-color: var(--my-theme-bg) !important;
+        color: var(--my-theme-fg) !important;
+    }
+}
